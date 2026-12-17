@@ -1,0 +1,15 @@
+
+    {% load static %}
+    
+    {% block title %}<title>étails de l'établissement</title> {% endblock %}
+    
+    {% block extra_head %}
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% endblock %}
+    {% block content %}
+    <div>
+        <h1>{{ etablissement.nom }}</h1>
+        <p>{{ etablissement.categorie.nom }}</p>
+        <img src="{% static 'images/image.jpeg' %}" alt="{{ etablissement.nom }}" class="Image">
+    </div>
+    {% endblock %}
