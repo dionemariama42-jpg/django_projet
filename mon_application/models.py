@@ -11,7 +11,7 @@ class Categorie(models.Model):
 
 class Commune(models.Model):
     nom = models.CharField(max_length=100,unique=True)
-    poly=models.PolygonField(srid=4326,null=True,blank=True)
+    poly=models.MultiPolygonField(srid=4326,null=True,blank=True)
 
     class Meta:
          ordering=['nom']
@@ -24,7 +24,6 @@ class Etablissement(models.Model):
     Categorie = models.ForeignKey(Categorie, on_delete=models.PROTECT)
 
     geom=models.PointField(srid=4326,null=True,blank=True)
-    commune= models.ForeignKey('commune',on_delete=models.PROTECT,related_name='etablissements')
-
+    commune= models.ForeignKey('commune',on_delete=models.PROTECT,related_name='etablissements',null=True,blank=True)
     def __str__(self):
             return f'{self.nom}-{self.Categorie}'
