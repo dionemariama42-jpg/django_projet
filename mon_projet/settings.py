@@ -27,13 +27,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-=54zho+@xkkx#^&7_3(o*o_x%84z@h)-#m&gf&rzsei#ygsxs$'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env('DEBUG', default=True)
 
 ALLOWED_HOSTS = []
 env= environ.Env(
     DEBUG=(bool,False)
 )
+
 environ.Env.read_env(BASE_DIR/'.env')
+DEBUG = env('DEBUG', default=True)
+
 
 #installation de GDAL et PROJ
 GDAL_LIBRARY_PATH = r'C:/OSGeo4W/bin/gdal309.dll'
@@ -95,11 +97,11 @@ WSGI_APPLICATION = 'mon_projet.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.contrib.gis.db.backends.postgis',
-        'NAME': 'env("DB_NAME")',
-        'USER': 'env("DB_USER")',
-        'PASSWORD': 'env("DB_PASSWORD")',
-        'HOST': 'env("DB_HOST")',
-        'PORT': 'env("DB_PORT")',
+        'NAME': env('DB_NAME'),
+        'USER': env('DB_USER'),
+        'PASSWORD': env('DB_PASSWORD'),
+        'HOST': env('DB_HOST'),
+        'PORT': env('DB_PORT'),
     }
 }
 
