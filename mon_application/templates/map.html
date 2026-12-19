@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{%load static %}
+{%load leaflet_tags%}
+{% block title %}<title> carte des établissements</title> {% endblock %}
+
+{% block head %}
+    {% leaflet_css %}
+    {% leaflet_js %}
+    
+
+{% endblock %}
+
+
+{% block content %}
+    <div class="container">
+            <script src="{% static 'js/map.js' %}"></script>
+        <h1>Carte Interactive des établissements et des Commune de la ville de Thies</h1>
+        <div id="map" style="height: 500px;">
+            {% leaflet_map "yourmap" %}
+        </div>
+        
+    </div> 
+
+{% endblock %}
+

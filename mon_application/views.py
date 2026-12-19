@@ -3,7 +3,7 @@ from .models import Etablissement
 from .forms import EtablissementForm ,EtablissemenModeltForm
 import json
 from django.core.serializers import serialize
-from django.http import HttpResponse
+from django.http import HttpResponse,JsonResponse
 from .models import Commune, Etablissement
 
 
@@ -44,13 +44,13 @@ def creer_etablissement(request):
 
     return render(request, 'creer_etablissement.html', {'form': form})
 
-def carte(request):
-    return render(request, 'carte.html', {
+def map(request):
+    return render(request, 'map.html', {
         'nb_etablissements': Etablissement.objects.count(),
         'nb_communes': Commune.objects.count(),
     })
 
-def communes_geojson(request):
+'''def communes_geojson(request):
     qs = Commune.objects.filter(poly__isnull=False)
     data = serialize('geojson', qs, geometry_field='poly', fields=('nom',))
     return HttpResponse(data, content_type='application/json')
@@ -70,4 +70,35 @@ def etablissements_geojson(request):
         }
         for e in qs
     ]
-    return HttpResponse(json.dumps({'type': 'FeatureCollection', 'features': features}), content_type='application/json')
+    return HttpResponse(json.dumps({'type': 'FeatureCollection', 'features': features}), content_type='application/json')'''
+
+
+def geojson_data(request):
+    geojson ={
+        "type": "FeatureCollection",
+        "features": []
+
+    }
+    etablissements = Etablissement.objects.select_related('Categorie').all()
+
+    for eta in etablissements:
+        geojson["features"].append({
+            "type": "Feature",
+            "properties": {
+                "nom": eta.nom,
+                "categorie_nom": eta.Categorie.nom,
+            },
+            "geometry":{
+                
+                "type": "Point",
+                "coordinates": [
+                    eta.geom.x,
+                    eta.geom.y,
+                ]
+            }
+            })
+    return JsonResponse(geojson,json_dumps_params={
+    "ensure_ascii":False
+    })
+def carte(request):
+    return render(request,"map.html")

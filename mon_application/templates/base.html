@@ -2,6 +2,7 @@
 {% load django_bootstrap5 %}
 {% load static %}
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,8 +13,12 @@
     {# Load CSS and JavaScript #}
     {% bootstrap_css %}
     {% bootstrap_javascript %}
-
     {% block title %}Application Santé Thiès{% endblock %}
+    {% block head %}
+
+    {% endblock %}
+    
+
 </head>
 <body>
     {% block content %}
