@@ -50,28 +50,6 @@ def map(request):
         'nb_communes': Commune.objects.count(),
     })
 
-'''def communes_geojson(request):
-    qs = Commune.objects.filter(poly__isnull=False)
-    data = serialize('geojson', qs, geometry_field='poly', fields=('nom',))
-    return HttpResponse(data, content_type='application/json')
-
-def etablissements_geojson(request):
-    qs = Etablissement.objects.select_related('Categorie', 'commune').filter(geom__isnull=False)
-    features = [
-        {
-            'type': 'Feature',
-            'geometry': json.loads(e.geom.geojson),
-            'properties': {
-                'id': e.pk,
-                'nom': e.nom,
-                'categorie': e.Categorie.nom if e.Categorie else '',
-                'commune': e.commune.nom if e.commune else '',
-            },
-        }
-        for e in qs
-    ]
-    return HttpResponse(json.dumps({'type': 'FeatureCollection', 'features': features}), content_type='application/json')'''
-
 
 def geojson_data(request):
     geojson ={
@@ -102,3 +80,22 @@ def geojson_data(request):
     })
 def carte(request):
     return render(request,"map.html")
+
+def communes_geojson_data(request):
+    geojson = {
+        "type": "FeatureCollection",
+        "features": []
+    }
+    communes = Commune.objects.filter(poly__isnull=False)
+
+    for com in communes:
+        geojson["features"].append({
+            "type": "Feature",
+            "properties": {
+                "nom": com.nom,
+            },
+            "geometry": json.loads(com.poly.geojson)
+        })
+    return JsonResponse(geojson, json_dumps_params={
+        "ensure_ascii": False
+    })

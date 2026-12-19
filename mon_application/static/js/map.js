@@ -61,29 +61,49 @@ const styleFunction = (feature) => {
 window.addEventListener('map:init', function(e) {
     const map = e.detail.map;
     const lc = map.layerscontrol;
-    // Initialisation de la carte
+
+    // Initialisation de la carte (établissements)
     fetch("/api/etablissements.geojson")
-    .then(response => {
-      if (!response.ok) throw new Error("Erreur HTTP");
-      return response.json();
-    })
-    .then(data => {
-      const etaBlissement = L.geoJSON(data,{
+        .then(response => {
+            if (!response.ok) throw new Error("Erreur HTTP");
+            return response.json();
+        })
+        .then(data => {
+            const etaBlissement = L.geoJSON(data, {
                 pointToLayer(feature, latlng) {
                     return L.circleMarker(latlng, styleFunction(feature));
-                    },
+                },
                 onEachFeature: function (feature, layer) {
                     const nom = feature.properties.nom;
                     layer.bindPopup(`<b>${nom}</b>`);
                 }
-    });
-        etaBlissement.addTo(map)
-        lc.addOverlay(etaBlissement, 'Établissements');
-        map.fitBounds(etaBlissement.getBounds()); 
-        legend.addTo(map);
+            });
+            etaBlissement.addTo(map);
+            lc.addOverlay(etaBlissement, 'Établissements');
+            map.fitBounds(etaBlissement.getBounds());
+            legend.addTo(map);
+        });
 
+    // Chargement des communes
+    fetch("/api/communes.geojson")
+        .then(response => {
+            if (!response.ok) throw new Error("Erreur HTTP communes");
+            return response.json();
         })
-
-        
-                
-    })
+        .then(data => {
+            const communesLayer = L.geoJSON(data, {
+                style: {
+                    color: "#374151",
+                    weight: 2,
+                    fillOpacity: 0.08
+                },
+                onEachFeature: function (feature, layer) {
+                    const nom = feature.properties.nom || "Commune";
+                    layer.bindPopup(`<b>Commune : ${nom}</b>`);
+                }
+            });
+            communesLayer.addTo(map);
+            if (lc) lc.addOverlay(communesLayer, 'Communes');
+        })
+        .catch(err => console.error(err));
+});
