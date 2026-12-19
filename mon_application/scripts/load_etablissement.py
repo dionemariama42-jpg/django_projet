@@ -1,4 +1,4 @@
-from mon_application.models import Etablissement,Categorie
+from mon_application.models import Commune, Commune, Etablissement,Categorie
 from django.contrib.gis.utils import LayerMapping
 from pathlib import Path
 
@@ -17,4 +17,6 @@ def run():
         Categorie.objects.get_or_create(nom=category) 
         #Charger les donnees des etablissements avec leur categorie
         print('Chargement des etablissements de sante...')
-    LayerMapping(Etablissement, sante_shp, layer_mapping, transform=True).save(strict=False, verbose=1)
+Commune.objects.filter(nom='TASSETTE').update(nom='TASSETE')
+Commune.objects.filter(nom='KEUR MOUSSEU (KEUR MOUSSA)').update(nom='KEUR MOUSSA')
+LayerMapping(Etablissement, sante_shp, layer_mapping, transform=True).save(strict=False, verbose=1)

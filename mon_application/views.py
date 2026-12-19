@@ -1,6 +1,11 @@
 from django.shortcuts import render, get_object_or_404,redirect
 from .models import Etablissement
 from .forms import EtablissementForm ,EtablissemenModeltForm
+import json
+from django.core.serializers import serialize
+from django.http import HttpResponse
+from .models import Commune, Etablissement
+
 
 def etablissement_list(request):
     etablissements = Etablissement.objects.all()
@@ -38,3 +43,31 @@ def creer_etablissement(request):
         form = EtablissemenModeltForm()
 
     return render(request, 'creer_etablissement.html', {'form': form})
+
+def carte(request):
+    return render(request, 'carte.html', {
+        'nb_etablissements': Etablissement.objects.count(),
+        'nb_communes': Commune.objects.count(),
+    })
+
+def communes_geojson(request):
+    qs = Commune.objects.filter(poly__isnull=False)
+    data = serialize('geojson', qs, geometry_field='poly', fields=('nom',))
+    return HttpResponse(data, content_type='application/json')
+
+def etablissements_geojson(request):
+    qs = Etablissement.objects.select_related('Categorie', 'commune').filter(geom__isnull=False)
+    features = [
+        {
+            'type': 'Feature',
+            'geometry': json.loads(e.geom.geojson),
+            'properties': {
+                'id': e.pk,
+                'nom': e.nom,
+                'categorie': e.Categorie.nom if e.Categorie else '',
+                'commune': e.commune.nom if e.commune else '',
+            },
+        }
+        for e in qs
+    ]
+    return HttpResponse(json.dumps({'type': 'FeatureCollection', 'features': features}), content_type='application/json')
